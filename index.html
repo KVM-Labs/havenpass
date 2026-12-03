@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HavenPass — Mission &amp; Group Flight Logistics by KVM Labs</title>
+  <meta name="description" content="One-stop multi-leg, heavy-gear & lounge engine for teams on a mission. Upfront supply-tub pricing, transit visa alerts, and zero-database Encrypted Art File security." />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 100 100" fill="none" xmlns="http://w3.org">
+            <defs>
+              <clipPath id="hp-left"><rect x="0" y="0" width="50" height="100" /></clipPath>
+              <clipPath id="hp-right"><rect x="50" y="0" width="50" height="100" /></clipPath>
+            </defs>
+            <path d="M 50 11 L 81 22.5 V 46 C 81 67.5 67.5 82.5 50 91 C 32.5 82.5 19 67.5 19 46 V 22.5 Z" stroke="#10B981" stroke-width="9.5" stroke-linejoin="round" clip-path="url(#hp-left)" />
+            <path d="M 50 11 L 81 22.5 V 46 C 81 67.5 67.5 82.5 50 91 C 32.5 82.5 19 67.5 19 46 V 22.5 Z" stroke="#38BDF8" stroke-width="9.5" stroke-linejoin="round" clip-path="url(#hp-right)" />
+            <path d="M35.5 35.5L47.5 44.2L50 50L44.2 47.5L35.5 35.5ZM64.5 35.5L55.8 47.5L50 50L52.5 44.2L64.5 35.5ZM64.5 64.5L52.5 55.8L50 50L55.8 52.5L64.5 64.5ZM35.5 64.5L44.2 52.5L50 50L47.5 55.8L35.5 64.5Z" fill="#38BDF8"/>
+            <path d="M50 26L54.8 45.2L74 50L54.8 54.8L50 74L45.2 54.8L26 50L45.2 45.2L50 26Z" fill="#10B981"/>
+          </svg>
+        </span>
+        <div>
+          <span class="brand-name">HavenPass</span>
+          <span class="brand-sub">by KVM Labs</span>
+        </div>
+      </div>
+
+      <nav class="header-actions" aria-label="Primary controls">
+        <span id="offlineBadge" class="offline-pill" hidden>Offline Ready</span>
+        <button type="button" id="themeToggle" class="btn-theme" aria-label="Toggle Day or Night theme">☀ Day</button>
+        <button type="button" id="openVaultBtn" class="btn-sky-pill">Unlock Art File ↗</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="search-panel" aria-labelledby="search-heading">
+      <div class="panel-top-row">
+        <div>
+          <h1 id="search-heading">One-Stop Multi-Leg, Heavy-Gear &amp; Lounge Engine</h1>
+          <p class="panel-tagline">Upfront supply-tub pricing · Airside transit visa alerts · Encrypted Art File security</p>
+        </div>
+
+        <button type="button" id="gearToggleBtn" class="btn-icon-filter" aria-label="Mission Filters" aria-expanded="false" aria-controls="advancedFilterDrawer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <circle cx="9" cy="6" r="2.2" fill="var(--bg-pill)" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <circle cx="15" cy="12" r="2.2" fill="var(--bg-pill)" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+            <circle cx="10" cy="18" r="2.2" fill="var(--bg-pill)" />
+          </svg>
+          <span id="activeFilterCount" class="filter-dot-badge">2</span>
+        </button>
+      </div>
+
+      <div class="corridor-bar" role="group" aria-label="Quick mission corridors">
+        <span class="corridor-label">Corridors:</span>
+        <button type="button" class="pill-chip" data-from="IAH" data-to="SAP">US → Honduras (SAP)</button>
+        <button type="button" class="pill-chip" data-from="MIA" data-to="CUZ">US → Peru / Cusco (CUZ)</button>
+        <button type="button" class="pill-chip" data-from="IAD" data-to="JRO">US → Tanzania (JRO)</button>
+        <button type="button" class="pill-chip" data-from="SFO" data-to="GUA">US → Guatemala (GUA)</button>
+      </div>
+
+      <form id="flightSearchForm" class="search-grid">
+        <div class="route-row">
+          <div class="field-group">
+            <label for="originInput" class="pill-field">
+              <span class="field-label">From</span>
+              <input type="text" id="originInput" value="IAH" maxlength="40" placeholder="City or Airport" required />
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="nearbyOrigin" checked />
+              <span>Nearby airports</span>
+            </label>
+          </div>
+
+          <button type="button" id="swapBtn" class="swap-btn" aria-label="Swap origin and destination">⇄</button>
+
+          <div class="field-group">
+            <label for="destInput" class="pill-field">
+              <span class="field-label">To</span>
+              <input type="text" id="destInput" value="SAP" maxlength="40" placeholder="Mission Hub (SAP, JRO, CUZ)" required />
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="nearbyDest" />
+              <span>Nearby regional airports</span>
+            </label>
+          </div>
+        </div>
+        <div class="logistics-row">
+          <label for="teamSizeSelect" class="pill-field">
+            <span class="field-label">Team Size</span>
+            <select id="teamSizeSelect">
+              <option value="1">1 Traveler (Solo)</option>
+              <option value="6">6 Travelers (Small Team)</option>
+              <option value="12" selected>12 Travelers (Squad)</option>
+              <option value="20">20+ Travelers (Group Block)</option>
+            </select>
+          </label>
+
+          <label for="tubCountSelect" class="pill-field">
+            <span class="field-label">50-lb Supply Tubs</span>
+            <select id="tubCountSelect">
+              <option value="0">0 Supply Tubs</option>
+              <option value="12">12 Tubs (1 per person)</option>
+              <option value="24" selected>24 Tubs (2x 50lb Humanitarian)</option>
+            </select>
+          </label>
+
+          <label for="tripLengthSelect" class="pill-field">
+            <span class="field-label">Mission Window</span>
+            <select id="tripLengthSelect">
+              <option value="7">7-Day Deployment</option>
+              <option value="10" selected>10-Day Deployment</option>
+              <option value="14">14-Day Deployment</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="advancedFilterDrawer" class="gear-drawer" hidden>
+          <div class="gear-drawer-header">
+            <span class="gear-title">⚙ Mission Safety &amp; Transit Controls</span>
+            <button type="button" id="resetFiltersBtn" class="text-link-btn">Reset defaults</button>
+          </div>
+
+          <div class="gear-grid">
+            <label for="minBufferSelect" class="mini-control">
+              <span class="mini-label">Min Layover Buffer (For Tubs)</span>
+              <select id="minBufferSelect">
+                <option value="60">1h 00m+ (Standard)</option>
+                <option value="90" selected>1h 30m+ (Tub-Safe)</option>
+                <option value="180">3h 00m+ (Lounge &amp; Customs)</option>
+              </select>
+            </label>
+
+            <label for="arrivalWindowSelect" class="mini-control">
+              <span class="mini-label">Destination Arrival Safety</span>
+              <select id="arrivalWindowSelect">
+                <option value="any" selected>Any arrival time</option>
+                <option value="daytime">Daytime arrival only</option>
+              </select>
+            </label>
+
+            <label for="excludeHubInput" class="mini-control">
+              <span class="mini-label">Exclude Transit Hubs</span>
+              <input type="text" id="excludeHubInput" placeholder="e.g., LHR, CDG, SAL" />
+            </label>
+          </div>
+        </div>
+
+        <div class="search-footer">
+          <div class="safety-toggles">
+            <label class="checkbox-row">
+              <input type="checkbox" id="flexibleDatesToggle" checked />
+              <span>Flexible dates (Month Matrix)</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="protectedOnlyToggle" checked />
+              <span>Protected single-PNR ticket only</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn-emerald-cta">Search Mission Flights</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="fareMatrixSection" class="matrix-section" aria-labelledby="matrix-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="matrix-heading">Flexible Month Group Fare Matrix</h2>
+          <p class="section-sub">All-in group estimate for <span id="matrixTubLabel">24 supply tubs</span> (<span id="matrixDaysLabel">10-day</span> window)</p>
+        </div>
+        <div class="matrix-legend"><span class="legend-dot best"></span> Best Window</div>
+      </div>
+      <div id="fareMatrixGrid" class="matrix-grid" role="list"></div>
+    </section>
+
+    <section class="results-toolbar" aria-label="Sort flight options">
+      <div class="results-summary">
+        <strong id="resultsCount">2 Protected Itineraries</strong>
+        <span id="routeSummaryBadge" class="route-badge">IAH → SAP · 12 Pax · 24 Tubs</span>
+      </div>
+      <div class="sort-pills" role="group" aria-label="Sort flights by">
+        <button type="button" class="sort-btn active" data-sort="mission">Best Mission Fit</button>
+        <button type="button" class="sort-btn" data-sort="price">Lowest Group Est.</button>
+        <button type="button" class="sort-btn" data-sort="duration">Shortest Time</button>
+      </div>
+    </section>
+
+    <section id="flightResults" class="results-list" aria-live="polite"></section>
+  </main>
+
+  <div id="vaultModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">🔐 HavenPass Encrypted Art File Packet</h2>
+        <button type="button" id="closeVaultBtn" class="btn-ghost" aria-label="Close modal">✕</button>
+      </div>
+      <p class="modal-intro">
+        Zero server database. Lock your flight codes, baggage desk instructions, and layover lounge passes into an offline <strong>Kaleidoscope Glyph PNG</strong> via KVM Labs Vault.
+      </p>
+      <label for="packetOutput" class="sr-only">Generated Master Packet</label>
+      <textarea id="packetOutput" rows="10" readonly></textarea>
+      <div class="modal-note">
+        <strong>Field Tip:</strong> Share via <strong>Attach → Document/File</strong> in WhatsApp or Telegram so image compression never erases your encrypted notes.
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="copyPacketBtn" class="btn-secondary">Copy Packet Text</button>
+        <a href="https://github.io" target="_blank" rel="noopener noreferrer" class="btn-emerald-cta">Open KVM Labs Vault ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>HavenPass</strong> · Built by <strong>KVM Labs</strong> · Zero-Database Travel Logistics</p>
+      <p class="footer-links">
+        <a href="https://github.io" target="_blank" rel="noopener noreferrer">Kaleidoscope Glyph Vault</a> · <span>WCAG AA · Offline PWA</span>
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
