@@ -885,3 +885,59 @@ button, select, input {
     font-size: 0.76rem;
   }
 }
+/* Unified FROM + TO Route Card on Mobile */
+@media (max-width: 720px) {
+  .route-row {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background: var(--bg-pill);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 0.25rem 0;
+  }
+
+  .route-row:focus-within {
+    border-color: var(--accent-emerald);
+  }
+
+  .route-row .field-group {
+    padding: 0.55rem 0.95rem 0.65rem;
+  }
+
+  .route-row .field-group:first-of-type {
+    border-bottom: 1px solid var(--border-subtle);
+    padding-right: 3.4rem;
+  }
+
+  .route-row .field-group:last-of-type {
+    padding-right: 3.4rem;
+  }
+
+  .route-row .pill-field {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+  }
+
+  .route-row .checkbox-row {
+    margin-top: 0.3rem;
+    font-size: 0.78rem;
+  }
+
+  .route-row .swap-btn {
+    position: absolute;
+    right: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    margin: 0;
+    width: 38px;
+    height: 38px;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-subtle);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    z-index: 2;
+  }
+}
