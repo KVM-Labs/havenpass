@@ -941,3 +941,48 @@ button, select, input {
     z-index: 2;
   }
 }
+/* Desktop Select Padding + Unified Horizontal FROM/TO Card */.pill-field select {
+padding-right: 1.4rem;
+text-overflow: ellipsis;
+}
+
+@media (min-width: 721px) {
+.route-row {
+position: relative;
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 0;
+background: var(--bg-pill);
+border: 1.5px solid var(--border-subtle);
+border-radius: 18px;
+}
+.route-row:focus-within {
+border-color: var(--accent-emerald);
+}
+.route-row .field-group {
+padding: 0.65rem 1.1rem;
+}
+.route-row .field-group:first-of-type {
+border-right: 1px solid var(--border-subtle);
+padding-right: 1.8rem;
+}
+.route-row .field-group:last-of-type {
+padding-left: 1.8rem;
+}
+.route-row .pill-field {
+background: transparent;
+border: none;
+border-radius: 0;
+padding: 0;
+}
+.route-row .swap-btn {
+position: absolute;
+left: 50%;
+top: 50%;
+transform: translate(-50%, -50%);
+margin: 0;
+background: var(--bg-surface);
+border: 1.5px solid var(--border-subtle);
+z-index: 2;
+}
+}
