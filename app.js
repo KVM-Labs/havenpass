@@ -1,3 +1,7 @@
+// Optional: Paste your deployed Cloudflare Worker URL below once live
+const WORKER_URL = "";
+const AFFILIATE_MARKER = "havenpass";
+
 const CORRIDOR_DATA = {
   SAP: {
     hubName: "San Pedro Sula (Honduras)",
@@ -22,8 +26,7 @@ const CORRIDOR_DATA = {
           sub: "Tied to traveler passport & active boarding pass",
           price: "+$34/person",
           url: "https://prioritypass.com"
-        },
-        checkoutUrl: "https://kiwi.com"
+        }
       },
       {
         id: "HP-SAP-2",
@@ -44,8 +47,7 @@ const CORRIDOR_DATA = {
           sub: "Tied to traveler passport & active boarding pass",
           price: "+$45/person",
           url: "https://plazapremiumlounge.com"
-        },
-        checkoutUrl: "https://kiwi.com"
+        }
       }
     ]
   },
@@ -72,8 +74,7 @@ const CORRIDOR_DATA = {
           sub: "Tied to traveler passport & active boarding pass",
           price: "+$38/person",
           url: "https://plazapremiumlounge.com"
-        },
-        checkoutUrl: "https://kiwi.com"
+        }
       }
     ]
   },
@@ -100,22 +101,21 @@ const CORRIDOR_DATA = {
           sub: "Tied to traveler passport & active boarding pass",
           price: "+$32/person",
           url: "https://prioritypass.com"
-        },
-        checkoutUrl: "https://kiwi.com"
+        }
       }
     ]
   }
 };
 
 const MONTHS = [
-  { name: "Jan", mult: 0.93 },
-  { name: "Feb", mult: 0.90 },
-  { name: "Mar", mult: 0.97 },
-  { name: "Apr", mult: 1.02 },
-  { name: "May", mult: 0.95 },
-  { name: "Jun", mult: 1.16 }
+  { name: "Jan", code: "2027-01", mult: 0.93 },
+  { name: "Feb", code: "2027-02", mult: 0.90 },
+  { name: "Mar", code: "2027-03", mult: 0.97 },
+  { name: "Apr", code: "2027-04", mult: 1.02 },
+  { name: "May", code: "2027-05", mult: 0.95 },
+  { name: "Jun", code: "2027-06", mult: 1.16 }
 ];
-
+let liveMonthPrices = null;
 let state = {
   origin: "IAH",
   dest: "SAP",
@@ -182,6 +182,7 @@ document.querySelectorAll(".pill-chip").forEach((btn) => {
   btn.addEventListener("click", () => {
     originInput.value = btn.dataset.from;
     destInput.value = btn.dataset.to;
+    fetchLiveWorkerFares();
     syncAndRender();
   });
 });
@@ -190,6 +191,7 @@ document.getElementById("swapBtn").addEventListener("click", () => {
   const tmp = originInput.value;
   originInput.value = destInput.value;
   destInput.value = tmp;
+  fetchLiveWorkerFares();
   syncAndRender();
 });
 
@@ -204,6 +206,7 @@ document.querySelectorAll(".sort-btn").forEach((btn) => {
 
 document.getElementById("flightSearchForm").addEventListener("submit", (e) => {
   e.preventDefault();
+  fetchLiveWorkerFares();
   syncAndRender();
 });
 
@@ -212,9 +215,49 @@ document.getElementById("flightSearchForm").addEventListener("submit", (e) => {
   tripLengthSelect, flexibleDatesToggle, minBufferSelect, arrivalWindowSelect
 ].forEach((el) => el.addEventListener("change", syncAndRender));
 
-excludeHubInput.addEventListener("input", syncAndRender);
+[originInput, destInput, excludeHubInput].forEach((el) => el.addEventListener("change", syncAndRender));
+
+function extractIata(raw, fallback) {
+  const clean = (raw || fallback).trim().toUpperCase();
+  const match = clean.match(/^([A-Z]{3})\b/);
+  return match ? match[1] : clean.slice(0, 3);
+}
+
+async function fetchLiveWorkerFares() {
+  if (!WORKER_URL) return;
+  try {
+    const o = extractIata(originInput.value, "IAH");
+    const d = extractIata(destInput.value, "SAP");
+    const res = await fetch(`${WORKER_URL}?origin=${o}&dest=${d}&days=${tripLengthSelect.value}`);
+    const data = await res.json();
+    if (data && data.ok && data.monthPrices) {
+      liveMonthPrices = data.monthPrices;
+      renderMatrix();
+      renderFlights();
+    }
+  } catch (_) {
+    liveMonthPrices = null;
+  }
+}
+function buildPartnerCheckoutUrl() {
+  const m = MONTHS[state.selectedMonthIdx];
+  const bagsPerPax = Math.min(2, Math.ceil(state.tubs / Math.max(1, state.teamSize)));
+  const params = new URLSearchParams({
+    transport: "aircraft",
+    adults: String(state.teamSize),
+    bags: String(bagsPerPax),
+    enableSelfTransfer: "false",
+    enableTrueHiddenCity: "false",
+    affilid: AFFILIATE_MARKER
+  });
+  if (state.excludedHubs.length > 0) {
+    params.set("stopoverCountriesExclude", state.excludedHubs.join(","));
+  }
+  return `https://kiwi.com{state.origin}/${state.dest}/${m.code}-01_${m.code}-28/?${params.toString()}`;
+}
+
 function getCorridor() {
-  const code = state.dest.trim().toUpperCase();
+  const code = state.dest;
   if (CORRIDOR_DATA[code]) return CORRIDOR_DATA[code];
   return {
     hubName: `${code} Regional Mission Hub`,
@@ -236,8 +279,8 @@ function updateFilterBadgeCount() {
 }
 
 function syncAndRender() {
-  state.origin = (originInput.value || "IAH").trim().toUpperCase();
-  state.dest = (destInput.value || "SAP").trim().toUpperCase();
+  state.origin = extractIata(originInput.value, "IAH");
+  state.dest = extractIata(destInput.value, "SAP");
   state.nearbyOrigin = nearbyOrigin.checked;
   state.nearbyDest = nearbyDest.checked;
   state.teamSize = Number(teamSizeSelect.value);
@@ -261,7 +304,10 @@ function renderMatrix() {
   document.getElementById("matrixTubLabel").textContent = `${state.tubs} supply tubs`;
   document.getElementById("matrixDaysLabel").textContent = `${state.tripDays}-day`;
 
-  const prices = MONTHS.map((m) => Math.round(corridor.baseFare * m.mult) * state.teamSize);
+  const prices = MONTHS.map((m, idx) => {
+    const base = liveMonthPrices && liveMonthPrices[idx] ? liveMonthPrices[idx] : Math.round(corridor.baseFare * m.mult);
+    return base * state.teamSize;
+  });
   const minPrice = Math.min(...prices);
 
   fareMatrixGrid.innerHTML = MONTHS.map((m, idx) => {
@@ -288,7 +334,9 @@ function renderMatrix() {
 function renderFlights() {
   const corridor = getCorridor();
   const monthMult = MONTHS[state.selectedMonthIdx].mult;
+  const liveBase = liveMonthPrices && liveMonthPrices[state.selectedMonthIdx] ? liveMonthPrices[state.selectedMonthIdx] : null;
   const nearbyDiscount = state.nearbyOrigin ? -15 : 0;
+  const checkoutUrl = buildPartnerCheckoutUrl();
 
   let filtered = corridor.itineraries.filter((item) => {
     if (item.bufferMins < state.minBuffer) return false;
@@ -298,7 +346,9 @@ function renderFlights() {
   });
 
   let enriched = filtered.map((item) => {
-    const perPerson = Math.round((corridor.baseFare + item.fareOffset + nearbyDiscount) * monthMult);
+    const perPerson = liveBase
+      ? Math.max(199, liveBase + item.fareOffset + nearbyDiscount)
+      : Math.round((corridor.baseFare + item.fareOffset + nearbyDiscount) * monthMult);
     const totalTubCost = state.tubs * item.tubFeePerUnit;
     const grandTotal = perPerson * state.teamSize + totalTubCost;
     return { ...item, perPerson, totalTubCost, grandTotal };
@@ -318,7 +368,7 @@ function renderFlights() {
     flightResults.innerHTML = `
       <div class="empty-state-card">
         <p><strong>No protected itineraries match your current gear filters.</strong></p>
-        <p>Open <strong>⚙ Filters</strong> above to adjust layover buffer or excluded hubs.</p>
+        <p>Tap the top-right <strong>Sliders Icon</strong> to adjust layover buffer or excluded hubs.</p>
       </div>
     `;
     return;
@@ -357,7 +407,7 @@ function renderFlights() {
         </div>
 
         <div class="card-cta-stack">
-          <a href="${flight.checkoutUrl}" target="_blank" rel="noopener noreferrer" class="btn-emerald-cta">
+          <a href="${checkoutUrl}" target="_blank" rel="noopener noreferrer" class="btn-emerald-cta">
             Continue to Partner Checkout (${state.teamSize} Pax) ↗
           </a>
           <button type="button" class="btn-art-save save-art-btn" data-flight="${flight.id}">
